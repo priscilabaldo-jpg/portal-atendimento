@@ -104,4 +104,40 @@ export function cardRotina(r, { isMinhas, fResp, todos }) {
             <div class="flex items-center gap-0.5 border-l border-gray-200 pl-2">${acoes}</div>
         </div>
     </div>`;
+
+    // Card compacto para o Kanban (arrastável quando a pessoa pode editar)
+export function cardKanbanRotina(r, { fResp, todos }) {
+    const concluido = rotinaConcluida(r);
+    const cor = r.cor || '#9ca3af';
+    const dono = getMembro(r.responsavelEmail);
+    const colabs = rotinaColabs(r);
+    const oculta = rotinaOcultaPara(r, todos ? r.responsavelEmail : fResp);
+    const d = (!concluido && r.status !== 'Continua' && r.prazo) ? diasPara(r.prazo) : null;
+    const prazoTxt = r.status === 'Continua' ? 'Contínua' : (r.prazo ? fmtBR(r.prazo) : 'Sem prazo');
+    const extra = d === null ? '' : d < 0 ? ` · há ${-d} d` : d === 0 ? ' · hoje' : d === 1 ? ' · amanhã' : '';
+    const prazoCls = concluido || d === null ? 'text-gray-400' : d < 0 ? 'text-red-600 font-bold' : d === 0 ? 'text-yellow-700 font-bold' : 'text-gray-600';
+
+    const chips = [
+        `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wide border" style="background:${cor}1A;color:${textoSobreCor(cor)};border-color:${cor}66">${esc(catDe(r))}</span>`,
+        todos
+            ? `<span class="inline-flex items-center gap-1 pl-0.5 pr-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700">${avatar(r.responsavelEmail, 'w-4 h-4 text-[8px]')}${esc(primeiroNome(dono.nome))}</span>`
+            : r.responsavelEmail !== fResp ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-700">🤝 ${esc(primeiroNome(dono.nome))}</span>` : '',
+        oculta ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-orange-100 text-orange-700"><i class="fas fa-eye-slash"></i></span>' : '',
+        r.comentariosCount ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-600"><i class="far fa-comment mr-1"></i>${r.comentariosCount}</span>` : ''
+    ].join('');
+
+    return `
+    <div role="button" tabindex="0" data-action="rotina-ver" data-id="${esc(r.id)}" data-kb-card ${podeEditarRotina(r) ? 'draggable="true"' : ''} title="Abrir visão completa"
+         class="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer p-3 ${(oculta || concluido) ? 'opacity-75' : ''}" style="border-left:5px solid ${faixaUrgencia(r, cor)}">
+        <div class="flex items-start gap-2">
+            <button data-action="rotina-toggle-status" data-id="${esc(r.id)}" class="shrink-0 text-lg leading-none transition-transform hover:scale-110 ${concluido ? 'text-green-500' : 'text-gray-300 hover:text-green-400'}" title="${concluido ? 'Reabrir' : 'Marcar como concluída'}"><i class="fas ${concluido ? 'fa-check-circle' : 'fa-circle'}"></i></button>
+            <h4 class="flex-1 min-w-0 font-bold text-[13px] leading-snug break-words line-clamp-3 ${concluido ? 'line-through text-gray-400' : 'text-gray-800'}">${esc(r.titulo || r.descricao)}</h4>
+        </div>
+        <div class="flex items-center gap-1 flex-wrap mt-2">${chips}</div>
+        <div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-gray-100 text-[11px]">
+            <span class="${prazoCls}"><i class="far fa-calendar mr-1"></i>${prazoTxt}${extra}</span>
+            ${colabs.length ? `<div class="flex -space-x-1.5">${colabs.slice(0, 3).map(e => avatar(e, 'w-5 h-5 text-[9px] ring-2 ring-white')).join('')}</div>` : ''}
+        </div>
+    </div>`;
+
 }
