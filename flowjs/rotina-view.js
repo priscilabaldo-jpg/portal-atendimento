@@ -1,12 +1,11 @@
 // Rotina Diária — tela. Dividida em regiões que se atualizam sozinhas (filtros, cards, categorias, lista),
+// assim digitar na busca ou receber dados em tempo real não apaga o formulário nem tira o foco do campo.
 import { CATS_ROTINA, PALETA, STATUS_ROTINA } from './constants.js';
 import { checkboxColabs, optionsMembros, seletorCor } from './helpers.js';
-import { cardRotina } from './rotina-card.js';
-import { catDe, categoriasRotina, rotinaFiltrando, rotinasVisiveis, SIT_ROTINA, TODOS } from './rotina-data.js';
+import { cardKanbanRotina, cardRotina } from './rotina-card.js';
+import { catDe, categoriasRotina, rotinaFiltrando, rotinasVisiveis, SIT_ROTINA, situacaoRotina, TODOS } from './rotina-data.js';
 import { state } from './state.js';
-import { $, esc, hojeISO } from './utils.js';
-
-// assim digitar na busca ou receber dados em tempo real não apaga o formulário nem tira o foco do campo.
+import { $, esc, hojeISO, tsMillis } from './utils.js';
 
 // ---------- cards de situação (KPIs) ----------
 function kpisRotinaHTML(v) {
@@ -91,7 +90,47 @@ function contagemRotinaHTML(v) {
     return `Mostrando <b>${v.lista.length}</b> de ${v.escopo.length} atividade${v.escopo.length === 1 ? '' : 's'}${v.todos ? ` · <b>${new Set(v.escopo.map(r => r.responsavelEmail)).size}</b> pessoa(s)` : ''}${chips ? ` <span class="mx-1 text-gray-300">|</span> ${chips}` : ''}`;
 }
 
+// ---------- visão Kanban ----------
+const COLUNAS_KANBAN = [
+    { chave: 'atrasada',  rotulo: 'Atrasadas',   icon: 'fa-triangle-exclamation', txt: 'text-red-600',    topo: 'border-t-red-500',    fundo: 'bg-red-50/50' },
+    { chave: 'hoje',      rotulo: 'Vencem hoje', icon: 'fa-bolt',                 txt: 'text-yellow-600', topo: 'border-t-yellow-400', fundo: 'bg-yellow-50/50' },
+    { chave: 'aberta',    rotulo: 'Em aberto',   icon: 'fa-inbox',                txt: 'text-blue-600',   topo: 'border-t-blue-400',   fundo: 'bg-blue-50/50' },
+    { chave: 'concluida', rotulo: 'Finalizadas', icon: 'fa-circle-check',         txt: 'text-green-600',  topo: 'border-t-green-500',  fundo: 'bg-green-50/50' }
+];
+const LIMITE_FINALIZADAS = 15;
+
+function kanbanRotinaHTML(v) {
+    const grupos = Object.fromEntries(COLUNAS_KANBAN.map(c => [c.chave, []]));
+    v.lista.forEach(r => grupos[situacaoRotina(r)].push(r));
+    return `<div class="flex gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-4 lg:overflow-visible">${COLUNAS_KANBAN.map(c => {
+        let itens = grupos[c.chave], ocultas = 0;
+        if (c.chave === 'concluida') {
+            itens = [...itens].sort((a, b) => tsMillis(b.atualizadoEm) - tsMillis(a.atualizadoEm));
+            if (state.filtros.rotinaSit !== 'concluidas' && itens.length > LIMITE_FINALIZADAS) { ocultas = itens.length - LIMITE_FINALIZADAS; itens = itens.slice(0, LIMITE_FINALIZADAS); }
+        }
+        return `
+        <div data-kb-col="${c.chave}" class="flex flex-col w-[290px] shrink-0 lg:w-auto lg:min-w-0 rounded-xl border border-gray-200 border-t-4 ${c.topo} ${c.fundo}">
+            <div class="flex items-center gap-2 px-3 py-2">
+                <i class="fas ${c.icon} ${c.txt}"></i>
+                <h3 class="font-bold text-sm text-gray-700">${c.rotulo}</h3>
+                <span class="ml-auto text-xs font-bold text-gray-500 bg-white border border-gray-200 rounded-full px-2 py-0.5">${grupos[c.chave].length}</span>
+            </div>
+            <div class="flex flex-col gap-2 p-2 overflow-y-auto min-h-[90px]" style="max-height:70vh">
+                ${itens.length ? itens.map(r => cardKanbanRotina(r, v)).join('') : '<p class="text-xs text-gray-400 text-center py-6">Nenhuma atividade</p>'}
+                ${ocultas ? `<p class="text-[11px] text-gray-400 text-center py-1">+ ${ocultas} mais antigas · filtre por Situação "Finalizadas" para ver todas</p>` : ''}
+            </div>
+        </div>`;
+    }).join('')}</div>`;
+}
+
+function visaoRotinaHTML() {
+    const atual = state.filtros.rotinaVisao || 'lista';
+    const b = (k, icon, rot) => `<button data-action="rotina-visao" data-visao="${k}" class="px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 ${atual === k ? 'bg-leveros-verde1 text-white' : 'text-gray-600 hover:bg-gray-50'}"><i class="fas ${icon}"></i> ${rot}</button>`;
+    return `<div class="flex border border-gray-300 rounded-lg overflow-hidden">${b('lista', 'fa-list', 'Lista')}${b('kanban', 'fa-table-columns', 'Kanban')}</div>`;
+}
+
 function listaRotinaHTML(v) {
+    if (state.filtros.rotinaVisao === 'kanban') return kanbanRotinaHTML(v);
     if (!v.lista.length) {
         return `<div class="p-10 text-center text-gray-400 bg-white rounded-xl border border-dashed border-gray-300"><i class="fas fa-clipboard-check text-4xl mb-3 text-gray-300 block"></i>${rotinaFiltrando() ? 'Nenhuma atividade com estes filtros.' : 'Nenhuma atividade por aqui. Tudo limpo!'}</div>`;
     }
@@ -148,7 +187,7 @@ export function rotinasHTML() {
             <p class="text-sm text-gray-500">Registre atividades rápidas que não pertencem a projetos. Ao adicionar Apoio, a atividade aparece também na lista deles. Clique em qualquer atividade para ver tudo e comentar.</p>
         </div>
 
-        <div class="flex gap-2 mb-4 border-b border-gray-200 pb-2">${aba('minhas', 'fa-user', 'Minha Rotina')}${aba('equipe', 'fa-users', 'Visão da Equipe')}</div>
+        <div class="flex items-center gap-2 mb-4 border-b border-gray-200 pb-2">${aba('minhas', 'fa-user', 'Minha Rotina')}${aba('equipe', 'fa-users', 'Visão da Equipe')}<div id="rot-visao" class="ml-auto">${visaoRotinaHTML()}</div></div>
 
         ${v.isMinhas ? '' : `
         <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl mb-4 flex items-center gap-3 flex-wrap">
@@ -177,6 +216,7 @@ export function atualizarRotina({ filtros = false } = {}) {
     if (!$('#rotina-view-root')) return false;
     const v = rotinasVisiveis();
     if (filtros) $('#rot-filtros').innerHTML = filtrosRotinaHTML();
+    const vis = $('#rot-visao'); if (vis) vis.innerHTML = visaoRotinaHTML();
     $('#rot-kpis').innerHTML = kpisRotinaHTML(v);
     $('#rot-cats').innerHTML = categoriasHTML(v);
     $('#rot-contagem').innerHTML = contagemRotinaHTML(v);
