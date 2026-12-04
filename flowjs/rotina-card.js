@@ -99,7 +99,9 @@ export function cardRotina(r, { isMinhas, fResp, todos }) {
                 ${colabs.length ? `<div class="flex items-center gap-1.5 mt-2"><span class="text-[10px] uppercase font-bold text-gray-400">Apoio</span><div class="flex -space-x-1.5">${colabs.map(e => avatar(e, 'w-5 h-5 text-[9px] ring-2 ring-white')).join('')}</div></div>` : ''}
             </div>
         </div>
-         <div class="flex items-center gap-0.5 border-l border-gray-200 pl-2">${acoes}</div>
+        <div class="flex items-center justify-between lg:justify-end gap-3 shrink-0">
+            ${renderPrazoRotina(r)}
+            <div class="flex items-center gap-0.5 border-l border-gray-200 pl-2">${acoes}</div>
         </div>
     </div>`;
 }
