@@ -3,16 +3,19 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
 import { getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, getDoc, setDoc, onSnapshot, orderBy, query, serverTimestamp, arrayUnion, arrayRemove, increment, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 
+
+// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyBTiJKRNXNt4H9IqATRrm9U32frQIQUvMo",
-  authDomain: "portalcx-d6f7f.firebaseapp.com",
-  databaseURL: "https://portalcx-d6f7f-default-rtdb.firebaseio.com",
-  projectId: "portalcx-d6f7f",
-  storageBucket: "portalcx-d6f7f.firebasestorage.app",
-  messagingSenderId: "487975108101",
-  appId: "1:487975108101:web:bf9dfee437c7ac2522266c",
-  measurementId: "G-VEEHMX90Q7"
+  apiKey: "AIzaSyA6WjOoM-KCi-Yl4E5rwKbOulF8tBYEClo",
+  authDomain: "portal-atendimento-541ae.firebaseapp.com",
+  projectId: "portal-atendimento-541ae",
+  storageBucket: "portal-atendimento-541ae.firebasestorage.app",
+  messagingSenderId: "729234305109",
+  appId: "1:729234305109:web:adf39212cac0b5cf42a4dc"
 };
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
