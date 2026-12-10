@@ -3,787 +3,207 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <link rel="icon" type="image" href="LogoLeveros.png">
-<title>CX LIA — Leveros CX Knowledge Assistant</title>
+<title>CX LIA — Descansando</title>
 
-<!-- Adicionado o CSS global para puxar o visual do Menu e Ticker -->
+<!-- CSS global para manter o Menu padrão -->
 <link rel="stylesheet" href="style.css">
 
 <style>
-:root{
-  --verde1:#002D32; --verde2:#005A64; --azul:#4CDDDD; --verde3:#6FFFAF; --verde4:#CEFFAE; --amarelo:#FFCE00;
-  --bg:#002D32; --panel:#003B42; --panel2:#00464E; --border:#11676D;
-  --text-main:#EAFFF7; --text-dim:#77A77A; --accent:#4CDDDD; --accent2:#6FFFAF;
-  --danger:#FFCE00; --radius:12px;
+:root {
+  --verde1: #002D32;
+  --verde2: #005A64;
+  --azul: #4CDDDD;
+  --verde3: #6FFFAF;
+  --bg: #002D32;
+  --panel: #003B42;
+  --border: #11676D;
+  --text-main: #EAFFF7;
+  --text-dim: #77A77A;
 }
-*{box-sizing:border-box}
-body{margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text-main);height:100vh;overflow:hidden}
-.app{display:flex;flex-direction:column;height:100vh}
 
-/* Correção para o menu global não sobrepor a aplicação */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text-main);
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
 .top-header {
   position: relative !important;
   flex-shrink: 0;
   z-index: 100;
 }
 
-/* Modificado: Isolamos o sub-header da LIA para não conflitar com o top-header global */
-.lia-header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;background:var(--panel);border-bottom:1px solid var(--border); z-index: 10;}
-.brand{display:flex;align-items:center;gap:12px}
-.brand-logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--azul),var(--verde3));display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--verde1)}
-.brand-text .t{display:block;font-weight:700;font-size:15px;color:var(--text-main)}
-.brand-text .s{display:block;font-size:11.5px;color:var(--text-dim)}
-.header-actions{display:flex;gap:8px}
-.icon-btn{background:var(--panel2);border:1px solid var(--border);color:var(--text-main);width:36px;height:36px;border-radius:9px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:.15s}
-.icon-btn:hover{background:var(--azul);border-color:var(--azul);color:var(--verde1)}
-
-/* Barra de aviso de conexão no topo */
-.top-alert {
-  background: var(--verde4);
-  color: var(--verde1);
+.sleep-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
   text-align: center;
-  padding: 8px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  display: none;
-  border-bottom: 1px solid var(--border);
-  animation: slideDown 0.4s ease-out;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
 }
-@keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
 
-.body{flex:1;display:flex;min-height:0}
-.sidebar{width:280px;background:var(--panel);border-right:1px solid var(--border);padding:16px;overflow-y:auto}
+.robot-wrapper {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-/* Ajustes Sanfona (Collapsible) */
-.collapsible-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 12px 4px; margin-top: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); transition: 0.2s; }
-.collapsible-header:hover { background: rgba(255,255,255,0.03); border-radius: 6px; }
-.collapsible-header h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); margin: 0; }
-.collapsible-header .chevron { font-size: 10px; color: var(--text-dim); transition: transform 0.3s; }
-.collapsible-header.collapsed .chevron { transform: rotate(-90deg); }
-.collapsible-content { padding-top: 10px; transition: 0.3s; }
-.collapsible-content.collapsed { display: none; }
+/* Animação suave de respiração do robô */
+.robot-svg {
+  width: 180px;
+  height: 180px;
+  animation: breathe 3.5s ease-in-out infinite;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
+}
 
-/* Estilos de Histórico de Conversas */
-.history-item { background: var(--panel2); border: 1px solid var(--border); color: var(--text-main); padding: 10px 12px; border-radius: 9px; margin-bottom: 6px; font-size: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition:.15s; }
-.history-item:hover { border-color: var(--azul); }
-.history-item.active { border-color: var(--azul); background: var(--panel); border-left: 4px solid var(--azul); }
-.history-item-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 85%; }
-.delete-chat { color: #ff6b6b; font-size: 14px; font-weight: bold; opacity: 0.5; transition: 0.2s; }
-.delete-chat:hover { opacity: 1; transform: scale(1.1); }
+@keyframes breathe {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(5px) scale(1.02); }
+}
 
-.chip{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--border);color:var(--text-main);padding:8px 10px;border-radius:9px;margin-bottom:6px;font-size:12.5px;cursor:pointer;transition:.15s}
-.chip:hover{border-color:var(--azul);color:var(--azul)}
-.stat{font-size:12px;color:var(--text-dim);line-height:1.7}
-.stat b{color:var(--verde3)}
-.main{flex:1;display:flex;flex-direction:column;min-width:0}
-.chat{flex:1;overflow-y:auto;padding:22px 8%;display:flex;flex-direction:column;gap:16px}
-.msg{max-width:78%;padding:13px 16px;border-radius:14px;line-height:1.55;font-size:14px;white-space:pre-wrap}
-.msg.user{align-self:flex-end;background:var(--azul);color:var(--verde1);border-radius:14px 14px 2px 14px;font-weight:500}
-.msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--border);border-radius:14px 14px 14px 2px}
-.msg.system{align-self:center;background:transparent;border:1px dashed var(--amarelo);color:var(--amarelo);font-size:12.5px;text-align:center}
-.msg.bot .src{display:block;margin-top:8px;font-size:11px;color:var(--text-dim);border-top:1px dashed var(--border);padding-top:6px}
-.msg .typing{display:inline-flex;gap:4px}
-.msg .typing span{width:6px;height:6px;border-radius:50%;background:var(--text-dim);animation:blink 1.2s infinite}
-.msg .typing span:nth-child(2){animation-delay:.2s}
-.msg .typing span:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
-.inputbar{display:flex;gap:10px;padding:16px 8%;border-top:1px solid var(--border);background:var(--panel)}
-.inputbar textarea{flex:1;resize:none;background:var(--panel2);border:1px solid var(--border);color:var(--text-main);border-radius:12px;padding:12px 14px;font-size:14px;font-family:inherit;max-height:120px}
-.inputbar textarea:focus{outline:none;border-color:var(--azul)}
-.sendbtn{background:var(--azul);border:none;color:var(--verde1);width:46px;height:46px;border-radius:12px;cursor:pointer;font-size:18px;flex-shrink:0;font-weight:700}
-.sendbtn:hover{background:var(--verde3)}
-.badge{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:20px;background:rgba(76,221,221,.15);color:var(--azul);border:1px solid rgba(76,221,221,.35);margin-left:8px}
-.badge.off{background:rgba(255,206,0,.12);color:var(--amarelo);border-color:rgba(255,206,0,.3)}
-.badge.err{background:rgba(255,80,80,.12);color:#ff8080;border-color:rgba(255,80,80,.3)}
-/* modal */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50}
-.overlay.show{display:flex}
-.modal{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);width:400px;max-width:92vw;padding:22px}
-.modal h2{margin:0 0 16px;font-size:17px;color:var(--text-main)}
-.field{margin-bottom:14px}
-.field label{display:block;font-size:12.5px;margin-bottom:6px;color:var(--text-dim)}
-.field input{width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--text-main);padding:10px 12px;border-radius:8px;font-size:13.5px}
-.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
-.btn{padding:9px 16px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text-main);cursor:pointer;font-size:13px}
-.btn.primary{background:var(--azul);border-color:var(--azul);color:var(--verde1);font-weight:600}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--border);padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;z-index:100;color:var(--text-main)}
-.toast.show{opacity:1}
-.small{font-size:11px;color:var(--text-dim)}
-.field .hint{font-size:11px;color:var(--text-dim);margin-top:5px;line-height:1.45}
-::-webkit-scrollbar{width:8px}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+/* Animação dos "Zzz" flutuando */
+.zzz {
+  position: absolute;
+  font-weight: 800;
+  color: var(--azul);
+  opacity: 0;
+  user-select: none;
+  animation: floatZ 3s ease-in-out infinite;
+}
 
-/* Estilos para Tabelas e Markdown */
-.msg table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
-.msg th, .msg td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
-.msg th { background: rgba(76,221,221,0.15); color: var(--azul); font-weight: 600; }
-.msg tr:nth-child(even) { background: rgba(0,0,0,0.15); }
-.msg p { margin: 0 0 10px 0; }
-.msg p:last-child { margin: 0; }
-.msg strong { color: var(--verde3); }
+.zzz.z1 {
+  font-size: 18px;
+  top: 42px;
+  right: 42px;
+  animation-delay: 0s;
+}
 
-/* Limita o tamanho das imagens dentro do chat */
-.msg img { max-width: 100%; height: auto; border-radius: 8px; margin-top: 10px; display: block; border: 1px solid rgba(255,255,255,0.1); }
+.zzz.z2 {
+  font-size: 24px;
+  top: 22px;
+  right: 24px;
+  color: var(--verde3);
+  animation-delay: 1s;
+}
+
+.zzz.z3 {
+  font-size: 30px;
+  top: 0px;
+  right: 6px;
+  animation-delay: 2s;
+}
+
+@keyframes floatZ {
+  0% {
+    opacity: 0;
+    transform: translate(0, 10px) scale(0.8);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -26px) scale(1.15);
+  }
+}
+
+.sleep-text {
+  margin-top: 16px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-main);
+  letter-spacing: 0.3px;
+}
 </style>
 </head>
 <body>
 <div class="app">
 
-    <!-- CABEÇALHO GLOBAL LEVEROS (Igual às outras páginas) -->
-    <header class="top-header">
-        <div class="header-inner">
-            <img src="LogoLeveros.png" class="header-logo" alt="Leveros">
-            <nav>
-                <ul>
-                    <li><a href="index.html">INÍCIO</a></li>
-                    <li><a href="lia.html" class="active">LIA</a></li> <!-- LIA como página ativa -->
-                    <li><a href="formn1.html">TRIAGEM N1</a></li>
-                    <li><a href="formpatrao.html">PEÇAS PATRÃO</a></li>
-                    <li><a href="timeline.html">TIMELINE</a></li>
-                    <li><a href="materiais.html">MATERIAIS</a></li>
-                    <li><a href="informativos.html">METAS</a></li>
-                    <li><a href="atendeuResolveu.html">ATENDEU, RESOLVEU!</a></li>
-                    <li><a href="admin.html">PAINEL ADMIN</a></li>
-                    <li><button class="logout-btn" id="logoutBtn">Sair</button></li>
-                </ul>
-            </nav>
-            <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
-        </div>
+  <!-- CABEÇALHO GLOBAL LEVEROS -->
+  <header class="top-header">
+    <div class="header-inner">
+      <img src="LogoLeveros.png" class="header-logo" alt="Leveros">
+      <nav>
+        <ul>
+          <li><a href="index.html">INÍCIO</a></li>
+          <li><a href="lia.html" class="active">LIA</a></li>
+          <li><a href="formn1.html">TRIAGEM N1</a></li>
+          <li><a href="formpatrao.html">PEÇAS PATRÃO</a></li>
+          <li><a href="timeline.html">TIMELINE</a></li>
+          <li><a href="materiais.html">MATERIAIS</a></li>
+          <li><a href="informativos.html">METAS</a></li>
+          <li><a href="atendeuResolveu.html">ATENDEU, RESOLVEU!</a></li>
+          <li><a href="admin.html">PAINEL ADMIN</a></li>
+          <li><button class="logout-btn" id="logoutBtn">Sair</button></li>
+        </ul>
+      </nav>
+      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </div>
+  </header>
 
-    </header>
+  <!-- TELA DO ROBOZINHO DORMINDO -->
+  <main class="sleep-container">
+    <div class="robot-wrapper">
+      <span class="zzz z1">z</span>
+      <span class="zzz z2">Z</span>
+      <span class="zzz z3">Z</span>
 
-    <!-- SUB-CABEÇALHO ESPECÍFICO DA LIA -->
-    <div class="lia-header" style="position: relative;">
-        <div class="brand">
-            <div class="brand-logo">LIA</div>
-            <div class="brand-text">
-                <span class="t">CX LIA - Versão Baby LIA<span id="mode-badge" class="badge off">Carregando base...</span></span>
-                <span class="s">Leveros CX · Base de Conhecimento (kb_entries.json)</span>
-            </div>
-        </div>
-        
-        <div class="header-actions">
-            <button class="icon-btn" id="btn-reload" title="Recarregar base (kb_entries.json)">🔄</button>
-            <button class="icon-btn" id="btn-clear" title="Nova conversa">🗨️</button>
-            <button class="icon-btn" id="btn-settings" title="Configurações do Operador">⚙️</button>
-        </div>
+      <svg class="robot-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Antena -->
+        <line x1="100" y1="36" x2="100" y2="58" stroke="#4CDDDD" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="100" cy="30" r="8" fill="#6FFFAF"/>
+
+        <!-- Orelhas laterais -->
+        <rect x="26" y="88" width="14" height="34" rx="7" fill="#11676D" stroke="#4CDDDD" stroke-width="3"/>
+        <rect x="160" y="88" width="14" height="34" rx="7" fill="#11676D" stroke="#4CDDDD" stroke-width="3"/>
+
+        <!-- Cabeça do robô -->
+        <rect x="40" y="58" width="120" height="94" rx="28" fill="#003B42" stroke="#4CDDDD" stroke-width="5"/>
+
+        <!-- Visor escuro -->
+        <rect x="56" y="76" width="88" height="54" rx="16" fill="#002226" stroke="#11676D" stroke-width="2"/>
+
+        <!-- Olhos fechados dormindo -->
+        <path d="M70 102 C74 110, 86 110, 90 102" stroke="#6FFFAF" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M110 102 C114 110, 126 110, 130 102" stroke="#6FFFAF" stroke-width="4.5" stroke-linecap="round"/>
+
+        <!-- Bochechas sutis -->
+        <circle cx="67" cy="113" r="4" fill="#4CDDDD" opacity="0.35"/>
+        <circle cx="133" cy="113" r="4" fill="#4CDDDD" opacity="0.35"/>
+
+        <!-- Boquinha tranquila -->
+        <circle cx="100" cy="116" r="3.5" fill="#4CDDDD" opacity="0.8"/>
+
+        <!-- Base/Pescoço -->
+        <rect x="78" y="152" width="44" height="12" rx="6" fill="#11676D"/>
+        <path d="M62 174 C62 164, 138 164, 138 174" stroke="#4CDDDD" stroke-width="5" stroke-linecap="round"/>
+      </svg>
     </div>
 
-  <div id="top-alert" class="top-alert">✅ IA Generativa Conectada! O assistente está pronto para uso.</div>
+    <p class="sleep-text">Ei, estou descansando... Zzz</p>
+  </main>
 
-  <div class="body">
-    <aside class="sidebar">
-      
-      <!-- Botão Nova Conversa Lateral -->
-      <button class="btn primary" id="btn-nova-sidebar" style="width: 100%; margin-bottom: 10px; font-weight: bold; font-size: 14px;">➕ Nova Conversa</button>
-
-      <!-- Histórico de Conversas -->
-      <div class="collapsible-header" onclick="toggleCollapsible('historico-conversas', this)">
-        <h3>Conversas Anteriores</h3>
-        <span class="chevron">▼</span>
-      </div>
-      <div class="collapsible-content" id="historico-conversas">
-        <div id="historico-list"></div>
-      </div>
-
-      <!-- Explorar por seção -->
-      <div class="collapsible-header" onclick="toggleCollapsible('explorar-secoes', this)">
-        <h3>Explorar por Seção</h3>
-        <span class="chevron">▼</span>
-      </div>
-      <div class="collapsible-content" id="explorar-secoes">
-        <div id="section-list"></div>
-      </div>
-
-      <!-- Base de Conhecimento (Info) -->
-      <div class="collapsible-header collapsed" onclick="toggleCollapsible('base-stats-container', this)">
-        <h3>Info da Base</h3>
-        <span class="chevron">▼</span>
-      </div>
-      <div class="collapsible-content collapsed" id="base-stats-container">
-        <div class="stat">
-          <b id="stat-total">0</b> itens indexados<br>
-          <b id="stat-fontes">0</b> arquivos-fonte<br>
-          <b id="stat-secoes">0</b> seções temáticas<br>
-          <span class="small" id="kb-file-info">arquivo: kb_entries.json + Feed</span>
-        </div>
-      </div>
-
-    </aside>
-
-    <div class="main">
-      <div class="chat" id="chat"></div>
-      <div class="inputbar">
-        <textarea id="input" rows="1" placeholder="Pergunte algo, sobre troca e devolução, garantia, sistemas (Uappi, SAP, Intergrall...), logística, produtos/VRF ou processos internos!"></textarea>
-        <button class="sendbtn" id="btn-send">➤</button>
-      </div>
-    </div>
-  </div>
 </div>
 
-<div class="overlay" id="settings-overlay">
-  <div class="modal">
-    <h2>⚙️ Configurações</h2>
-    <div class="field">
-      <label>Seu nome (operador)</label>
-      <input type="text" id="operator-name" placeholder="Ex: Júlio Santos">
-      <div class="hint">O seu nome substituirá automaticamente os campos [Nome] nos scripts de atendimento gerados pela IA.</div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn" id="btn-cancel-settings">Cancelar</button>
-      <button class="btn primary" id="btn-save-settings">💾 Salvar</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script type="module">
-/* =========================================================================
-   IMPORTANDO O BANCO DE DADOS DO SEU APP.JS
-   ========================================================================= */
-import { auth, db } from './app.js';
-import { collection, addDoc, getDocs, query, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
-/* =========================================================================
-   IA DO BOOK — LEVEROS
-   ========================================================================= */
-
-const KB_FILE = 'kb_entries.json';
-let KB = [];
-let KB_IDX = [];
-let currentChatId = localStorage.getItem('lia_current_chat_id'); // ID da conversa atual
-
-const PROXY_URL = 'https://iadobook.matheus-mendes.workers.dev';
-const MODEL_FALLBACKS = [
-  'gemini-3.5-flash-lite', 
-  'gemini-2.5-flash-lite', 
-  'gemini-3.7-flash', 
-  'gemini-3.6-flash', 
-  'gemini-3.5-flash', 
-  'gemini-2.5-flash', 
-  'gemini-2.5-pro'
-];
-
-function escapeHtml(x){return (x||'').replace(/[&<>"]/g,c=>({'&':'&','<':'<','>':'>','"':'"'}[c]));}
-function stripAccents(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
-function norm(s){return stripAccents((s||'').toLowerCase()).replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();}
-function tokenize(s){return norm(s).split(' ').filter(w=>w.length>1);}
-
-function levenshtein(a,b){
-  const m=a.length,n=b.length;
-  if(!m) return n; if(!n) return m;
-  let prev=Array.from({length:n+1},(_,i)=>i);
-  for(let i=1;i<=m;i++){
-    let cur=[i];
-    for(let j=1;j<=n;j++){
-      const cost = a[i-1]===b[j-1] ? 0 : 1;
-      cur.push(Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+cost));
-    }
-    prev=cur;
-  }
-  return prev[n];
-}
-function similarity(a,b){
-  if(!a.length||!b.length) return 0;
-  const d=levenshtein(a,b);
-  return 1 - d/Math.max(a.length,b.length);
-}
-function bestTokenMatch(qTok, docTokens){
-  let best=0;
-  for(const t of docTokens){
-    if(t===qTok){ best=1; break; }
-    if(t.includes(qTok)||qTok.includes(t)){ best=Math.max(best,0.85); continue; }
-    const sim=similarity(qTok,t);
-    if(sim>best) best=sim;
-  }
-  return best;
-}
-
-function buildIndex(){
-  KB_IDX = KB.map(e=>{
-    const fullText = (e.titulo||'')+' '+(e.conteudo||'');
-    return {...e, _tokens: tokenize(fullText), _titleTokens: tokenize(e.titulo||'')};
-  });
-}
-
-// Stopwords atualizados com os termos do modo exploração para melhorar a busca
-const STOPWORDS = new Set('como fazer de a o que para com em no na os as do da dos das um uma e ou se eu tu ele nos vos eles por qual quais quando onde porque quero preciso gostaria pode poderia favor obrigado ola oi bom dia tarde noite me explique sobre resuma principais regras informacoes'.split(' '));
-
-function tokenWeight(qt){
-  if(STOPWORDS.has(qt)) return 0.15; // quase ignora termos genéricos
-  if(qt.length >= 6) return 1.5;     // termos técnicos/raros longos ganham peso extra
-  if(qt.length >= 4) return 1.0;
-  return 0.6;
-}
-
-function searchKB(query, topN=5){
-  const qTokens = tokenize(query);
-  if(!qTokens.length) return [];
-
-  // Detecta se a intenção é buscar novidades do feed
-  const isAskingForFeed = query.toLowerCase().match(/comunicado|post|feed|aviso|t\.i|novidade/);
-
-  const scored = KB_IDX.map(entry=>{
-    let score = 0;
-
-    // Dá um super bônus se for do feed e o usuário estiver perguntando sobre posts
-    if (isAskingForFeed && entry.secao === "Feed de Comunicados") {
-        score += 8; 
-    }
-
-    for(const qt of qTokens){
-      // Diminuído para 2 letras para não ignorar siglas como TI, IA, RH
-      if(qt.length < 2) continue; 
-      const tScore = bestTokenMatch(qt, entry._titleTokens) * 1.6;
-      const cScore = bestTokenMatch(qt, entry._tokens);
-      // Pondera pelo peso do termo
-      score += Math.max(tScore, cScore) * tokenWeight(qt);
-    }
-    const normContent = norm((entry.titulo||'')+' '+(entry.conteudo||''));
-    const normQuery = norm(query);
-    if(normQuery.length>4 && normContent.includes(normQuery)) score += 3;
-
-    return {entry, score};
-  });
-
-  scored.sort((a,b)=>b.score-a.score);
-  return scored.filter(s=>s.score>0.35).slice(0,topN);
-}
-
-function renderSidebar(){
-  const secoes = [...new Set(KB.map(e=>e.secao))].sort();
-  const fontes = [...new Set(KB.map(e=>e.fonte))];
-  document.getElementById('stat-total').textContent = KB.length;
-  document.getElementById('stat-fontes').textContent = fontes.length;
-  document.getElementById('stat-secoes').textContent = secoes.length;
-  const box = document.getElementById('section-list');
-  box.innerHTML='';
-  secoes.forEach(s=>{
-    const btn=document.createElement('button');
-    btn.className='chip';
-    btn.textContent=s;
-    btn.onclick=()=>{ document.getElementById('input').value = '[MODO EXPLORAÇÃO] Resuma os principais processos e regras da seção: ' + s.replace(/^\d+\.\s*/,''); window.sendMessage(); };
-    box.appendChild(btn);
-  });
-}
-
-const chatBox = document.getElementById('chat');
-const input = document.getElementById('input');
-const toast = document.getElementById('toast');
-function showToast(msg){ toast.textContent=msg; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),3200); }
-
-// Sistema Multi-Sessões
-function getChats() {
-    return JSON.parse(localStorage.getItem('lia_chats_v2') || '[]');
-}
-function saveChats(chats) {
-    localStorage.setItem('lia_chats_v2', JSON.stringify(chats));
-}
-
-function renderChatHistory() {
-    const list = document.getElementById('historico-list');
-    if(!list) return;
-    const chats = getChats();
-    
-    if(chats.length === 0) {
-        list.innerHTML = '<div style="font-size: 11px; color: var(--text-dim); text-align:center; padding: 10px 0;">Nenhuma conversa salva.</div>';
-        return;
-    }
-    
-    list.innerHTML = chats.map(c => `
-        <div class="history-item ${c.id === currentChatId ? 'active' : ''}" onclick="window.loadChat('${c.id}')">
-            <span class="history-item-text">💬 ${escapeHtml(c.title)}</span>
-            <span class="delete-chat" onclick="window.deleteChat('${c.id}', event)" title="Apagar conversa">✕</span>
-        </div>
-    `).join('');
-}
-
-window.loadChat = function(id) {
-    currentChatId = id;
-    localStorage.setItem('lia_current_chat_id', id);
-    chatBox.innerHTML = '';
-    
-    const chats = getChats();
-    const chat = chats.find(c => c.id === id);
-    if (chat && chat.messages) {
-        chat.messages.forEach(msg => addMsg(msg.text, msg.who, msg.srcHtml, false));
-    } else {
-        welcome();
-    }
-    renderChatHistory();
-}
-
-window.deleteChat = function(id, event) {
-    event.stopPropagation(); // Evita que clique para apagar também clique para carregar
-    let chats = getChats();
-    chats = chats.filter(c => c.id !== id);
-    saveChats(chats);
-    
-    if (currentChatId === id) {
-        window.novaConversa();
-    } else {
-        renderChatHistory();
-    }
-}
-
-function addMsg(text, who, srcHtml, saveToHistory = true){
-  const div=document.createElement('div');
-  div.className='msg '+who;
-  div.innerHTML = typeof marked !== 'undefined' ? marked.parse(text||'') : (text||'').replace(/\n/g,'<br>');  
-  if(srcHtml){ const s=document.createElement('div'); s.className='src'; s.innerHTML=srcHtml; div.appendChild(s); }
-  chatBox.appendChild(div);
-  chatBox.scrollTop = chatBox.scrollHeight;
-  
-  if (saveToHistory && who !== 'system') {
-    // Salvar no Histórico Local de Múltiplos Chats
-    let chats = getChats();
-    let currentChat = chats.find(c => c.id === currentChatId);
-    
-    if (!currentChat) {
-        let title = who === 'user' ? text.substring(0, 25) + '...' : 'Nova Conversa';
-        currentChatId = Date.now().toString();
-        localStorage.setItem('lia_current_chat_id', currentChatId);
-        currentChat = { id: currentChatId, title: title, messages: [] };
-        chats.unshift(currentChat); 
-    }
-    
-    currentChat.messages.push({ text, who, srcHtml });
-    if(currentChat.messages.length > 50) currentChat.messages.shift(); // Limite
-    if(chats.length > 20) chats.pop(); // Mantém apenas os 20 últimos chats
-    
-    saveChats(chats);
-    renderChatHistory();
-
-    // Salvar no Firebase Firestore (Auditoria Global)
-    const operador = getOperatorName() || 'Anônimo';
-    const emailOperador = auth.currentUser ? auth.currentUser.email : 'nao_logado';
-    addDoc(collection(db, 'historico_ia_lia'), {
-      sessao_id: currentChatId,
-      operador_nome: operador,
-      operador_email: emailOperador,
-      mensagem: text,
-      remetente: who,
-      origem_ia: srcHtml || null,
-      data_hora: serverTimestamp()
-    }).catch(error => { console.warn("Aviso: Histórico Firebase falhou.", error); });
-  }
-
-  return div;
-}
-
-function addTyping(){
-  const div=document.createElement('div');
-  div.className='msg bot'; div.id='typing-indicator';
-  div.innerHTML='<span class="typing"><span></span><span></span><span></span></span>';
-  chatBox.appendChild(div); chatBox.scrollTop=chatBox.scrollHeight;
-  return div;
-}
-
-function getOperatorName(){
-  return localStorage.getItem('leveros_operator') || '';
-}
-  
-function applyOperator(text){
-  const op = getOperatorName();
-  if(!op) return text;
-  return text.replace(/\[Nome\]|\[Seu Nome\]/gi, op);
-}
-
-function buildPrompt(userQuestion, contextEntries){
-  const context = contextEntries.map((c,i)=>`### Trecho ${i+1} — ${c.entry.titulo} (Seção: ${c.entry.secao} | Fonte: ${c.entry.fonte}, pág./slide ${c.entry.pagina})\n${c.entry.conteudo}`).join('\n\n');
-  
-  let recentHistory = "";
-  try {
-    const chats = getChats();
-    const currentChat = chats.find(c => c.id === currentChatId);
-    if(currentChat && currentChat.messages) {
-        recentHistory = currentChat.messages.slice(-4).map(msg => `${msg.who === 'user' ? 'Usuário' : 'LIA'}: ${msg.text}`).join('\n');
-    }
-  } catch(e){}
-
-  return `Você é a LIA, assistente de atendimento da Leveros.
-
-  ⚠️ REGRA DE FORMATAÇÃO: Sempre que for explicar regras com múltiplos prazos, modelos de aparelhos (como Agratto, Midea, etc), defeitos ou fluxos comparativos, ORGANIZE OS DADOS OBRIGATORIAMENTE EM UMA TABELA MARKDOWN.
-  
-  Se o usuário escrever com erros de português ou digitação, interprete a intenção normalmente.
-  
-  REGRAS DE RESPOSTA:
-  1. Se a mensagem for apenas uma saudação (ex: "oi", "olá"), responda amigavelmente se apresentando e perguntando como pode ajudar.
-  2. Para perguntas sobre processos, produtos ou dúvidas, responda SOMENTE com base nos trechos da base de conhecimento fornecidos abaixo. Seja direto e objetivo.
-  3. Se a base não tiver a resposta, diga claramente que não encontrou essa informação na base e peça para acionar a liderança.
-  4. Mantenha o contexto das mensagens anteriores listadas no "HISTÓRICO RECENTE" para responder perguntas de continuação.
-  5. Se o trecho da base de conhecimento contiver uma imagem no formato ![...](url), VOCÊ DEVE exibi-la na sua resposta exatamente como está.
-  6. ⚠️ EXCEÇÃO DE TRIAGEM: Se a pergunta do usuário iniciar com a tag "[MODO EXPLORAÇÃO]", ISSO É UMA EXCEÇÃO À REGRA DE OURO. Você está autorizada a ignorar o bloqueio de respostas genéricas e DEVE fornecer um resumo completo, educativo e estruturado em tópicos sobre a seção solicitada, sem fazer perguntas de volta para o operador.
-  
-  HISTÓRICO RECENTE DA CONVERSA (Contexto):
-  ${recentHistory || "Nenhuma mensagem anterior neste turno."}
-  
-  BASE DE CONHECIMENTO RELEVANTE:
-  ${context || "Nenhuma informação técnica enviada neste turno."}
-
-  PERGUNTA ATUAL DO USUÁRIO: ${userQuestion}`;
-}
-
-function apiError(status, raw){
-  let msg='';
-  try{ msg = JSON.parse(raw)?.error?.message || ''; }catch(e){}
-  const map = {
-    400:'requisição inválida',
-    401:'chave de servidor não autenticada',
-    403:'acesso restrito',
-    404:'modelo inexistente',
-    429:'cota excedida',
-    500:'erro interno',
-    503:'sobrecarregado'
-  };
-  const e = new Error(`HTTP ${status} — ${map[status]||'falha na API'}${msg?': '+msg.slice(0,180):''}`);
-  e.status = status;
-  return e;
-}
-
-async function rawCall(modelToUse, promptText){
-  const payload = { 
-    model: modelToUse, 
-    contents:[{ role:'user', parts:[{text: promptText}] }],
-    generationConfig:{ temperature: 0.2 } 
-  };
-  
-  let resp;
-  try{ 
-    resp = await fetch(PROXY_URL, {
-      method:'POST', 
-      headers:{'Content-Type':'application/json'}, 
-      body: JSON.stringify(payload)
-    }); 
-  }
-  catch(e){ 
-    throw new Error('falha de conexão com proxy'); 
-  }
-
-  const raw = await resp.text();
-  if(!resp.ok) throw apiError(resp.status, raw);
-  let data; try{ data = JSON.parse(raw); }catch(e){ throw new Error('resposta inválida'); }
-  const cand = data?.candidates?.[0];
-  const text = cand?.content?.parts?.map(p=>p.text).filter(Boolean).join('\n');
-  if(!text){
-    throw new Error('resposta vazia');
-  }
-  return text;
-}
-
-async function callGemini(userQuestion, contextEntries){
-  const prompt = buildPrompt(userQuestion, contextEntries);
-  let lastError;
-  for(const m of MODEL_FALLBACKS){
-    try{
-      return await rawCall(m, prompt);
-    }catch(e){
-      lastError = e;
-      if(e.status!==404 && e.status!==503) break; 
-    }
-  }
-  throw lastError;
-}
-
-function extractiveAnswer(results, query){
-  if(!results.length){
-    return {
-      text: `Não encontrei nada na base de conhecimento sobre "${query}".\nTente descrever de outra forma.`,
-      src: ''
-    };
-  }
-  const top = results[0].entry;
-  let text = `📌 **${top.titulo}**\n\n${top.conteudo}`;
-  let src = `Fonte: ${top.fonte} — pág. ${top.pagina}`;
-  return {text, src};
-}
-
-// Botões Sanfona
-window.toggleCollapsible = function(id, headerEl) {
-    const content = document.getElementById(id);
-    if(content.classList.contains('collapsed')) {
-        content.classList.remove('collapsed');
-        headerEl.classList.remove('collapsed');
-    } else {
-        content.classList.add('collapsed');
-        headerEl.classList.add('collapsed');
-    }
-}
-
-window.sendMessage = async function(){
-  const q = input.value.trim();
-  if(!q) return;
-  if(!KB.length){ showToast('Base não carregada.'); return; }
-  addMsg(q,'user');
-  input.value=''; input.style.height='auto';
-
-  const typingEl = addTyping();
-  const results = searchKB(q, 5);
-
-  try{
-    const answer = await callGemini(q, results);
-    typingEl.remove();
-    const srcLine = results.length ? 'Gerado com IA · Baseado em: ' + results.map(r=>r.entry.titulo).slice(0,3).join(' · ') : 'Gerado com IA';
-    addMsg(applyOperator(answer), 'bot', srcLine);
-  }catch(err){
-    typingEl.remove();
-    const {text, src} = extractiveAnswer(results, q);
-    showToast('IA indisponível no momento.');
-    addMsg(applyOperator(text), 'bot', src + `<br><i>⚠️ Resposta extraída da base</i>`);
-  }
-}
-
-document.getElementById('btn-send').onclick = window.sendMessage;
-input.addEventListener('keydown', e=>{
-  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); window.sendMessage(); }
-});
-input.addEventListener('input', ()=>{ input.style.height='auto'; input.style.height=Math.min(input.scrollHeight,120)+'px'; });
-
-window.novaConversa = () => {
-  chatBox.innerHTML='';
-  currentChatId = null;
-  localStorage.removeItem('lia_current_chat_id'); 
-  welcome();
-  renderChatHistory();
-};
-document.getElementById('btn-clear').onclick = window.novaConversa;
-document.getElementById('btn-nova-sidebar').onclick = window.novaConversa;
-
-const overlay = document.getElementById('settings-overlay');
-document.getElementById('btn-settings').onclick = ()=>{
-  document.getElementById('operator-name').value = getOperatorName();
-  overlay.classList.add('show');
-};
-document.getElementById('btn-cancel-settings').onclick = ()=> overlay.classList.remove('show');
-document.getElementById('btn-save-settings').onclick = ()=>{
-  localStorage.setItem('leveros_operator', document.getElementById('operator-name').value.trim());
-  overlay.classList.remove('show');
-  showToast('Nome salvo!');
-};
-
-function updateModeBadge(){
-  const badge = document.getElementById('mode-badge');
-  if(!KB.length){ 
-    badge.textContent='Base não carregada'; badge.className='badge err'; return; 
-  }
-  badge.textContent = 'IA Ativa'; badge.className = 'badge';
-}
-
-function showTopAlert(){
-  const alertEl = document.getElementById('top-alert');
-  alertEl.style.display = 'block';
-  setTimeout(() => {
-    alertEl.style.opacity = '0';
-    alertEl.style.transition = 'opacity 0.5s ease-out';
-    setTimeout(() => alertEl.style.display = 'none', 500);
-  }, 5000);
-}
-
-function welcome(){
-  if(currentChatId) {
-      const chats = getChats();
-      const chat = chats.find(c => c.id === currentChatId);
-      if(chat && chat.messages && chat.messages.length > 0){
-          chat.messages.forEach(msg => addMsg(msg.text, msg.who, msg.srcHtml, false));
-          return;
-      }
-  }
-  addMsg('Olá! 👋 Sou a LIA a IA do CX Leveros. Pode me perguntar sobre troca e devolução, garantia, sistemas (Uappi, SAP, Intergrall...), logística, produtos/VRF ou processos internos 😉', 'bot', null, false);
-}
-
-// 👇 FUNÇÃO ATUALIZADA COM ORDENAÇÃO CRONOLÓGICA E TAG DE ÚLTIMO POST
-async function loadFeedIntoKB() {
-  try {
-    const q = query(collection(db, 'timeline_posts'));
-    const querySnapshot = await getDocs(q);
-
-    let postsTemp = [];
-    querySnapshot.forEach((doc) => {
-      const post = doc.data();
-      if (!post.texto) return; 
-      postsTemp.push(post);
-    });
-
-    // Função ninja para converter as datas do seu banco (texto) em tempo real e ordenar
-    postsTemp.sort((a, b) => {
-       function parseDate(d) {
-          if (!d) return 0;
-          if (d.toMillis) return d.toMillis(); // Se for Timestamp nativo
-          if (typeof d === 'string') {
-              // Verifica o formato DD/MM/YYYY, HH:mm:ss
-              const m1 = d.match(/(\d{2})\/(\d{2})\/(\d{4})[,\s]+(\d{2}):(\d{2}):(\d{2})/);
-              if (m1) return new Date(m1[3], m1[2]-1, m1[1], m1[4], m1[5], m1[6]).getTime();
-              
-              // Verifica o formato "31 de julho de 2026 às 13:58:48"
-              const meses = {'janeiro':0,'fevereiro':1,'março':2,'abril':3,'maio':4,'junho':5,'julho':6,'agosto':7,'setembro':8,'outubro':9,'novembro':10,'dezembro':11};
-              const m2 = d.toLowerCase().match(/(\d{1,2})\s+de\s+([a-zç]+)\s+de\s+(\d{4})\s+às\s+(\d{1,2}):(\d{2}):(\d{2})/);
-              if (m2) return new Date(m2[3], meses[m2[2]], m2[1], m2[4], m2[5], m2[6]).getTime();
-          }
-          return 0;
-       }
-       // Ordena do mais recente (maior data) para o mais antigo
-       return parseDate(b.criadoEm) - parseDate(a.criadoEm);
-    });
-
-    let newEntries = 0;
-    postsTemp.forEach((post, index) => {
-      const nomeAutor = post.autorNome || 'Equipe CX';
-      let conteudoFormatado = post.texto;
-
-      if (post.midiaUrl) {
-          conteudoFormatado += `\n\n![Imagem anexa ao comunicado](${post.midiaUrl})`;
-      }
-
-      // O PULO DO GATO: Injeta palavras-chave ocultas apenas no post mais novo
-      let tituloPost = `Comunicado do Feed: ${nomeAutor}`;
-      if (index === 0) {
-          tituloPost += " (Último Post Recente Novo Atual)";
-      }
-
-      KB.push({
-        titulo: tituloPost,
-        conteudo: conteudoFormatado,
-        secao: "Feed de Comunicados",
-        fonte: "Timeline Interna",
-        pagina: index === 0 ? "Último Post" : "Feed"
-      });
-      newEntries++;
-    });
-
-    if (newEntries > 0) {
-      console.log(`✅ LIA: ${newEntries} comunicados do feed ordenados e carregados!`);
-    }
-  } catch (error) {
-    console.error("⚠️ Erro no Firebase ao ler timeline_posts:", error);
-  }
-}
-
-async function loadKB(showToastOnSuccess){
-  try{
-    const resp = await fetch(KB_FILE + '?t=' + Date.now(), {cache:'no-store'});
-    const data = await resp.json();
-    KB = data;
-    
-    await loadFeedIntoKB();
-    
-    buildIndex();
-    renderSidebar();
-    updateModeBadge();
-    showTopAlert();
-  }catch(err){
-    updateModeBadge();
-    addMsg(`⚠️ Erro ao carregar a base de conhecimento.`, 'system');
-  }
-}
-
-document.getElementById('btn-reload').onclick = ()=> loadKB(true);
-
-loadKB(false);
-renderChatHistory();
-welcome();
-</script>
+<!-- Mantém apenas o app.js para o funcionamento do botão Sair e menu -->
+<script type="module" src="./app.js"></script>
 </body>
 </html>
