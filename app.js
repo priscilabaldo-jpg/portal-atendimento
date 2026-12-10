@@ -6,7 +6,7 @@ import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstati
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyA6WjOoM-KCi-Yl4E5rwKbOulF8tBYEClo",
+  apiKey: "AIzaSyDtXXVL47lwXqj4DfKe5s4GW1jEKiCQE_U",
   authDomain: "portal-atendimento-541ae.firebaseapp.com",
   projectId: "portal-atendimento-541ae",
   storageBucket: "portal-atendimento-541ae.firebasestorage.app",
