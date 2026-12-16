@@ -9,23 +9,14 @@
       default-src 'self';
       script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://cdn.jsdelivr.net;
       style-src 'self' 'unsafe-inline';
-      connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.emailjs.com;
+      connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://script.google.com https://script.googleusercontent.com;
       frame-src https://portal-atendimento-541ae.firebaseapp.com https://accounts.google.com;
       img-src 'self' data: blob: https: http:;
     ">
 
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script type="text/javascript">
-       (function(){
-          emailjs.init({
-            publicKey: "AUZIT5qioj8fQ_cQ8",
-          });
-       })();
-    </script>
-
     <style>
 /* ====================================================================
-   1. VARIÁVEIS GLOBAIS E RESET
+1. VARIÁVEIS GLOBAIS E RESET
    ==================================================================== */
 :root {
   --verde1: #002D32;
@@ -97,7 +88,7 @@ body {
 @keyframes pulseGreen { 0%, 100% { box-shadow: 0 0 0 0 rgba(111,255,175,0.4); } 50% { box-shadow: 0 0 0 5px rgba(111,255,175,0); } }
 
 /* ====================================================================
-   3. NAVEGAÇÃO E HEADER
+3. NAVEGAÇÃO E HEADER
    ==================================================================== */
 header.top-header { position: static; }
 .header-inner { position: fixed; top: 0; left: 0; right: 0; width: 100%; z-index: 999; background: rgba(0,40,46,0.98); backdrop-filter: blur(18px); border-bottom: 1px solid var(--glass-border); padding: 15px 40px; display: flex; align-items: center; justify-content: space-between; gap: 15px;}
@@ -119,7 +110,7 @@ nav a.active { color: white; border-bottom: 2px solid var(--azul); background: r
 .mobile-menu .logout-btn { margin-top: 8px; margin-left: 0; width: fit-content; }
 
 /* ====================================================================
-   4. CARROSSEL DE DICAS (TICKER)
+4. CARROSSEL DE DICAS (TICKER)
    ==================================================================== */
 .ticker-wrapper { margin-top: 56px; background: rgba(76, 221, 221, 0.08); border-bottom: 1px dashed rgba(76, 221, 221, 0.2); width: 100%; overflow: hidden; padding: 10px 0; display: flex; white-space: nowrap; }
 .ticker-content { display: inline-flex; white-space: nowrap; animation: ticker 80s linear infinite; }
@@ -129,7 +120,7 @@ nav a.active { color: white; border-bottom: 2px solid var(--azul); background: r
 .ticker-wrapper:hover .ticker-content { animation-play-state: paused; }
 
 /* ====================================================================
-   13. MEDIA QUERIES (CELULAR)
+13. MEDIA QUERIES (CELULAR)
    ==================================================================== */
 @media (max-width: 680px) {
   nav ul, .nav-links { display: none; }
@@ -138,7 +129,7 @@ nav a.active { color: white; border-bottom: 2px solid var(--azul); background: r
 }
 
 /* ====================================================================
-   16. TIMELINE / FEED SOCIAL / RANKING E MODAIS
+16. TIMELINE / FEED SOCIAL / RANKING E MODAIS
    ==================================================================== */
 
 .timeline-layout { display: grid; grid-template-columns: 1fr 260px; gap: 20px; max-width: 900px; width: 100%; align-items: start; margin: 0 auto;}
@@ -273,14 +264,13 @@ nav a.active { color: white; border-bottom: 2px solid var(--azul); background: r
                 <ul class="nav-links">
                     <li><a href="index.html">INÍCIO</a></li>
                     <li><a href="lia.html">LIA</a></li>
-                    <li><a href="formn1.html"  >TRIAGEM N1</a></li>
-                    <li><a href="formpatrao.html" >PEÇAS PATRÃO</a></li>
-                    <li><a href="timeline.html" class="active" >TIMELINE</a></li>
+                    <li><a href="formn1.html">TRIAGEM N1</a></li>
+                    <li><a href="formpatrao.html">PEÇAS PATRÃO</a></li>
+                    <li><a href="timeline.html" class="active">TIMELINE</a></li>
                     <li><a href="materiais.html">MATERIAIS</a></li>
                     <li><a href="informativos.html">METAS</a></li>
                     <li><a href="atendeuResolveu.html">ATENDEU, RESOLVEU!</a></li>
-          <li><a href="admin.html">PAINEL ADMIN</a></li>
-      
+                    <li><a href="admin.html">PAINEL ADMIN</a></li>
                     <li>
                         <div class="balance-pill" id="saldoPillGlobal">
                             <span class="coin-icon">🪙</span><span id="valSaldoGlobal">Carregando...</span>
@@ -368,7 +358,7 @@ nav a.active { color: white; border-bottom: 2px solid var(--azul); background: r
         </div>
     </div>
 
-    <!-- Modal de Curtidas (estilizado pela seção 16 do styles.css: .modal-overlay, .likes-modal-content, etc.) -->
+    <!-- Modal de Curtidas -->
     <div id="likesModal" class="modal-overlay" onclick="if(event.target === this) fecharModalLikes()">
         <div class="likes-modal-content">
             <div class="likes-modal-header">
@@ -381,7 +371,6 @@ nav a.active { color: white; border-bottom: 2px solid var(--azul); background: r
 
     <script type="module" src="app.js"></script>
     <script>
-        // Menu hambúrguer (mobile) — mesmo padrão usado nas outras páginas do portal
         const hamburgerBtn = document.getElementById('hamburgerBtn');
         const mobileMenu = document.getElementById('mobileMenu');
         if (hamburgerBtn && mobileMenu) {
