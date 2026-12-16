@@ -98,7 +98,12 @@ function normalizarUrlImagem(url) {
 // Como está agora (quebrado no final com '''):
 function escapeHTML(str) {
     if (!str) return '';
-    return String(str).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"').replace(/'/g, ''');
+    return String(str)
+        .replace(/&/g, '&' + 'amp;')
+        .replace(/</g, '&' + 'lt;')
+        .replace(/>/g, '&' + 'gt;')
+        .replace(/"/g, '&' + 'quot;')
+        .replace(/'/g, '&' + '#39;');
 }
 if(!window.escapeHTML) window.escapeHTML = escapeHTML;
 
