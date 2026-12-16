@@ -95,6 +95,7 @@ function normalizarUrlImagem(url) {
 // ====================================================================
 // 1. UTILITÁRIOS GLOBAIS E UI BÁSICA
 // ====================================================================
+// Como está agora (quebrado no final com '''):
 function escapeHTML(str) {
     if (!str) return '';
     return String(str).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"').replace(/'/g, ''');
