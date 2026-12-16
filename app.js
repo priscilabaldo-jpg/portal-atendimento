@@ -24,7 +24,7 @@ const provider = new GoogleAuthProvider();
 // Sempre mostra o seletor de contas do Google e sugere o domínio da Leveros
 provider.setCustomParameters({ prompt: 'select_account', hd: 'leveros.com.br' });
 
-const ADMIN_EMAILS = ['priscila.baldo@leveros.com.br', 'matheus.mendes@leveros.com.br' , 'ariany.santos@leveros.com.br'];
+const ADMIN_EMAILS = ['priscila.baldo@leveros.com.br', 'matheus.mendes@leveros.com.br', 'ariany.santos@leveros.com.br'];
 let currentUser = null;
 
 // Variáveis Globais de Dados e Controle
@@ -58,15 +58,9 @@ if (loginBtn) {
 }
 
 // ====================================================================
-// CORREÇÃO EMAILJS
+// INTEGRAÇÃO GOOGLE WORKSPACE (APPS SCRIPT)
 // ====================================================================
-function getEmailJS() {
-    if (typeof window.emailjs !== 'undefined') {
-        return window.emailjs;
-    }
-    console.error("EmailJS SDK não encontrado. Verifique se o script está carregado no HTML antes do app.js.");
-    return null;
-}
+const GAS_EMAIL_URL = "https://script.google.com/macros/s/AKfycbwiRWnDnkZpVPG3aU2jk2ASiLtOkufJtxb1fNsh57UhouhczsCtdK7HeiCa7COmvfgAGQ/exec";
 
 // ====================================================================
 // CORREÇÃO CENTRAL DE IMAGENS
@@ -103,7 +97,7 @@ function normalizarUrlImagem(url) {
 // ====================================================================
 function escapeHTML(str) {
     if (!str) return '';
-    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    return String(str).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"').replace(/'/g, ''');
 }
 if(!window.escapeHTML) window.escapeHTML = escapeHTML;
 
@@ -187,33 +181,34 @@ function carregarAvisos(isAdmin) {
 // 3. MOTOR DA TIMELINE: RENDERIZAR FEED E PUBLICAR
 // ====================================================================
 
-async function notificarTimePorEmail(autor, texto) {
+async function notificarTimePorEmail(autor, texto, mediaUrl = '') {
     try {
-        const ejs = getEmailJS();
-        if (!ejs) {
-            throw new Error("EmailJS SDK não está disponível. Verifique o carregamento no HTML.");
+        if (!currentUser) {
+            throw new Error("Usuário não autenticado.");
         }
 
-        const templateParams = {
-            autor_nome: autor,
-            mensagem: texto,
-            email: 'bruna.condulucci@leveros.com.br, jackeline.cunha@leveros.com.br, jaqueline.silva@leveros.com.br, maria.silva@leveros.com.br, simone.leite@leveros.com.br, thais.pinheiro@leveros.com.br, maria.padua@leveros.com.br, camili.furlan@leveros.com.br, dara.melo@leveros.com.br, gabrielle.chadi@leveros.com.br, isadora.lopes@leveros.com.br, isadora.saraiva@leveros.com.br, maria.moraes@leveros.com.br, julia.santos@leveros.com.br, mislaine.fachiano@leveros.com.br, pedro.sabino@leveros.com.br, rafael.almeida@leveros.com.br, giovana.moreno@leveros.com.br, layane.medina@leveros.com.br, ariany.santos@leveros.com.br, lorena.anjos@leveros.com.br, matheus.mendes@leveros.com.br, priscila.baldo@leveros.com.br, leticia.fernandes@leveros.com.br, alessandra.mincov@leveros.com.br, evellin.dias@leveros.com.br, matheus.herrera@leveros.com.br, paloma.rodrigues@leveros.com.br, geisilaine.nunes@leveros.com.br, fernanda.fermino@leveros.com.br, livia.botelho@leveros.com.br '
-        };
+        const idToken = await currentUser.getIdToken();
 
-        const resultado = await ejs.send('service_rc58xfn', 'template_074uqfn', templateParams);
-        console.log("E-mail disparado com sucesso via EmailJS!", resultado);
-    } catch(e) {
-        console.error("Erro ao disparar e-mail via EmailJS (objeto completo):", e);
+        const response = await fetch(GAS_EMAIL_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                idToken,
+                autor,
+                mensagem: texto,
+                mediaUrl
+            })
+        });
 
-        let detalhe = '';
-        if (e && typeof e === 'object') {
-            if (e.text)    detalhe = `Status ${e.status}: ${e.text}`;
-            else if (e.message) detalhe = e.message;
-            else            detalhe = JSON.stringify(e);
-        } else {
-            detalhe = String(e);
+        const resultado = await response.json();
+        if (resultado.status !== 'ok') {
+            throw new Error(resultado.mensagem || 'Erro desconhecido no Apps Script.');
         }
-        alert("O post foi salvo, mas houve uma falha ao disparar o e-mail para a equipe.\n\nDetalhes: " + detalhe);
+
+        console.log("E-mail disparado com sucesso via Google Workspace!", resultado);
+    } catch (e) {
+        console.error("Erro ao disparar e-mail via Google Workspace:", e);
+        alert("O post foi salvo, mas houve uma falha ao disparar o e-mail para a equipe.\n\nDetalhes: " + (e.message || String(e)));
     }
 }
 
@@ -250,7 +245,7 @@ if (btnPublishPost) {
             });
 
             if (dispararEmail) {
-                await notificarTimePorEmail(currentUser.displayName || 'Colaborador', texto);
+                await notificarTimePorEmail(currentUser.displayName || 'Colaborador', texto, mediaUrl);
             }
 
             postTextEl.value = '';
@@ -308,7 +303,6 @@ window.carregarFeed = function(isAdmin) {
                 const curtidas = Array.isArray(post.curtidas) ? post.curtidas : (Array.isArray(post.likes) ? post.likes : []);
                 const totalCurtidas = curtidas.length;
                 const euCurti = currentUser && curtidas.includes(currentUser.email);
-                const likeClass = euCurti ? 'like-btn liked' : 'like-btn';
                 const likeTitle = euCurti ? 'Você curtiu' : 'Curtir';
 
                 let likesTextHtml = '';
@@ -413,7 +407,8 @@ window.carregarFeed = function(isAdmin) {
                         </button>
                     </div>
 
-                    <div class="comments-list" id="comments-list-${postId}">
+                    <div class="comments-section">
+                        <div class="comments-list" id="comments-list-${postId}">
                             ${btnVerTodosHtml}
                             ${comentariosHtml || '<div style="font-size:11px; color:rgba(255,255,255,0.4); padding: 8px 0;">Nenhum comentário ainda. Seja o primeiro!</div>'}
                         </div>
