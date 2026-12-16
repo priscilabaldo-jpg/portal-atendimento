@@ -60,7 +60,7 @@ if (loginBtn) {
 // ====================================================================
 // INTEGRAÇÃO GOOGLE WORKSPACE (APPS SCRIPT)
 // ====================================================================
-const GAS_EMAIL_URL = "https://script.google.com/macros/s/AKfycbyToNSw9ibgvhg4TXauUssCfcWLNn73aCKofm9rHPLj6F8X3Da9n4wzoD1_bF2XB14dlA/exec";
+const GAS_EMAIL_URL = "https://script.google.com/macros/s/AKfycbzF7PCGSlVnaLSpWo4BPnIieAA4eAqFqCar1aOLc0KT6RPqvvkL76VT3no2kgHFFJf3xw/exec";
 
 // ====================================================================
 // CORREÇÃO CENTRAL DE IMAGENS
